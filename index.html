@@ -216,15 +216,13 @@ const E={
  r.addEventListener('input',()=>{oye();mira()});setTimeout(oye,50);S.addEventListener('pointerup',()=>setTimeout(oye,60));setTimeout(mira);
  return[S,ayuda('Sintonizar',()=>{r.value=71;mira()},15000)]},
 7:()=>{const c=h('div',{class:'caja'},h('div',{class:'sale'},ticket()),h('div',{class:'frente',html:CAJA}));
- const ini=Date.now();let abre=0,visto=false,golpe=0;
+ const ini=Date.now();let abre=0,golpe=0;
  const abrir=()=>{fx.rasga();fx.calza();c.classList.remove('salta');c.classList.add('abre');window.abrio=Date.now();estrena();setTimeout(()=>c.isConnected&&irA(8),3300)};
  pide();
  const z=setInterval(()=>{if(!c.isConnected)return clearInterval(z);const ms=Date.now()-ini;
-  if(ms-golpe>1300){golpe=ms;c.classList.toggle('fuerte',!!suena);c.classList.remove('salta');void c.offsetWidth;c.classList.add('salta');suena||fx.cascabel()}
+  if(ms-golpe>1300){golpe=ms;c.classList.toggle('fuerte',!!suena);c.classList.remove('salta');void c.offsetWidth;c.classList.add('salta');suena||anuncio||fx.cascabel()}
   /* con la canción sonando: tres segundos de suspenso y se abre */
-  if(!abre&&(suena||!VIDEO||bloqueado||ms>20000))abre=Math.max(ms+(suena?3000:800),4300);
-  /* si hay un anuncio, el reproductor se muestra para poder saltarlo */
-  if(!visto&&!suena&&VIDEO&&!bloqueado&&ms>4500){visto=true;muestra()}
+  if(!abre&&(suena||!VIDEO||bloqueado||ms>(anuncio?90000:12000)))abre=Math.max(ms+(suena?3000:800),4300);
   if(abre&&ms>=abre){clearInterval(z);abrir()}},100);
  return[h('div',{class:'centro'},t('h1','paquete_titulo')),c]},
 8:()=>[ticket(),VIDEO?'':h('a',{class:'btn cancion',href:'https://www.youtube.com/watch?v=tPgf_btTFlc',target:'_blank',rel:'noopener'},'▶ '+T.cancion_boton),h('section',{class:'hoja'},t('h1','regalo_titulo'),t('p','regalo_contexto'),t('p','regalo_guinos'),h('button',{on:{click:()=>irA(9)}},T.regalo_boton))],
@@ -238,8 +236,8 @@ const E={
 const VIDEO=true,caja=document.getElementById('video');let suena=false;
 /* se carga oculto durante la radio y aparece tocando cuando se abre el paquete */
 let orden=0;
-let bloqueado=false;window.yt=[];
-function video(x){if(!VIDEO)return;if(x<7){clearInterval(orden);caja.hidden=true;caja.replaceChildren();document.body.classList.remove('con-video');suena=bloqueado=false;return}
+let bloqueado=false,anuncio=false,cargo=false;window.yt=[];
+function video(x){if(!VIDEO)return;if(x<7){clearInterval(orden);caja.hidden=true;caja.replaceChildren();document.body.classList.remove('con-video');suena=bloqueado=anuncio=cargo=false;return}
  if(!caja.firstChild){caja.hidden=false;caja.classList.add('espera');const f=h('iframe',{title:'Video',allow:'autoplay; encrypted-media; picture-in-picture',referrerpolicy:'strict-origin-when-cross-origin',src:'https://www.youtube.com/embed/tPgf_btTFlc?playsinline=1&rel=0&loop=1&playlist=tPgf_btTFlc&enablejsapi=1&origin='+encodeURIComponent(location.origin)});
  f.addEventListener('load',()=>dile({event:'listening',id:1}));caja.append(f)}
  if(x>7)estrena()}
@@ -249,6 +247,7 @@ function muestra(){caja.classList.remove('espera');document.body.classList.add('
 function estrena(){if(VIDEO&&caja.classList.contains('espera'))muestra()}
 /* cuando el video suena, calla el tema propio; si se detiene, vuelve */
 addEventListener('message',e=>{if(e.origin!=='https://www.youtube.com')return;try{const d=JSON.parse(e.data),q=d.event==='onStateChange'?d.info:d.info?.playerState;if(d.event==='onAutoplayBlocked')bloqueado=true;if(q!==undefined||d.event==='onAutoplayBlocked')yt.push([Date.now(),d.event,q]);
+ if(q===3)cargo=true;if(q===-1&&cargo&&!suena&&!anuncio){anuncio=true;clearInterval(orden);muestra();C&&para()}
  if(q===1&&!suena){suena=true;window.videoSuena=Date.now();clearInterval(orden);C&&para()}else if((q===2||q===0)&&suena){suena=false;window.videoSuena=0;musica()}}catch{}});
 function irA(x){clearTimeout(reloj);n=x;cuadro=null;viento=1;if(zumbido){zumbido.fin();zumbido=null}document.body.classList.toggle('punk',x>7);document.body.classList.toggle('elige',x>8);m.replaceChildren(...E[x]());scrollTo(0,0);window.escena=n;video(x);if(!suena)musica();if(x===8&&!quieto){m.classList.add('tiembla');setTimeout(()=>m.classList.remove('tiembla'),750)}}
 window.irA=irA;const hot=window.claude?.hot,parte=d=>{op=d?.op||null;irA(d?.n||1)};hot?.snapshot?.(()=>({n,op}));hot?.ready?hot.ready(parte):parte(hot?.data);
